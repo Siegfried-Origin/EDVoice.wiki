@@ -15,8 +15,6 @@ To create your own voice pack, you need to describe voice actions in a **JSON fi
 }
 ```
 
-Currently, the program **only supports `.wav` files**.
-
 You can check the default soundpack here: [Bean.json](https://github.com/lambda-pixel/EDVoice/blob/master/assets/voicepack/Bean.json). All sound files are located in a subdirectory, and paths are relative to the JSON file.
 
 # Status Definition
@@ -96,7 +94,5 @@ Example: trigger `DockingGranted.wav` when the `DockingGranted` event occurs:
 
 # Final Recommendations
 
-* Only .wav files are supported. Using 44.1 kHz, 16-bit PCM is recommended.
 * Always use relative paths for portability. Paths are relative to the JSON file.
 * When the voice pack is loaded, the program checks for file existence and ignores missing files.
-
