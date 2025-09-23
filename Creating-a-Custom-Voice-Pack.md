@@ -1,25 +1,25 @@
 # Introduction
-To create your own voice pack, you need to describe voice actions in a **JSON file**. This file contains two main sections:
 
-- **`status`**: corresponds to changes in `Status.json`. Each status can have two states: `true` and `false`.
-- **`event`**: corresponds to journal events recorded in `Journal.*.log` files.
+To create your own voice pack, you need to describe voice actions in a JSON file. This file contains three main sections:
+
+- `status`: triggers based on changes in Status.json. Each status can have two states: true and false. You can also scope a status to trigger only when the commander is in a Ship, SRV, or On Foot.
+- `event`: triggers on journal events recorded in Journal.*.log files.
+- `special`: higher-level composite events, built from multiple journal entries, intelligently detected by the program (e.g., when cargo is full).
+
 
 ```json
 {
-    "status": {
-        …
-    },
-    "event": {
-        …
-    }
+    "status": { ... },
+    "event": { ... },
+    "special": { ... }
 }
 ```
 
-You can check the default soundpack here: [Bean.json](https://github.com/lambda-pixel/EDVoice/blob/master/assets/voicepack/Bean.json). All sound files are located in a subdirectory, and paths are relative to the JSON file.
+You can check the default soundpack here: [Aria.json](https://github.com/lambda-pixel/EDVoice/blob/master/assets/voicepack/Aria/Aria.json). All sound files are located in a subdirectory, and paths are relative to the JSON file.
 
 # Status Definition
 
-Each status corresponds to a string found in the [Elite Dangerous Status File Documentation](https://elite-journal.readthedocs.io/en/latest/Status%20File.html)
+Statuses correspond to flags defined in the [Elite Dangerous Status File Documentation](https://elite-journal.readthedocs.io/en/latest/Status%20File.html)
 
 * `Docked`
 * `Landed`
@@ -59,8 +59,8 @@ To declare a voice line for a given status, provide the status name and the path
 ```json
 "status": {
     "LandingGear_Down": {
-        "true": "LandingGear_Down_1.wav",
-        "false": "LandingGear_Down_0.wav"
+        "true": "sounds/LandingGear_Down.mp3",
+        "false": "sounds/LandingGear_Up.mp3"
     }
 }
 ```
@@ -72,10 +72,37 @@ For example, to trigger a voice line only when FSD is charging:
 ```json
 "status": {
     "Fsd_Charging": {
-        "true": "Sound_FSD_Charging.wav"
+        "true": "sounds/Fsd_Charging.mp3"
     }
 }
 ```
+
+## Scoped Statuses (Ship / SRV / On Foot)
+Statuses can be restricted to a specific context: `Ship`, `SRV` or `OnFoot`:
+
+```json
+"status": {
+    "Ship": {
+        "Shields_Up": {
+            "true": "sounds/Shields_Online.mp3",
+            "false": "sounds/Shields_Offline.mp3"
+        }
+    },
+    "SRV": {
+        "Srv_Handbrake": {
+            "true": "sounds/Srv_Handbrake_On.mp3"
+        }
+    },
+    "OnFoot": {
+        "Shields_Up": {
+            "true": "sounds/Shields_Online.mp3",
+            "false": "sounds/Shields_Offline.mp3"
+        }
+    }
+}
+```
+
+If a status is declared **outside of any scope**, it will be triggered in **all situations** (ship, SRV, or on foot).
 
 # Journal Events Definition
 
@@ -88,7 +115,34 @@ Example: trigger `DockingGranted.wav` when the `DockingGranted` event occurs:
 
 ```json
 "event": {
-    "DockingGranted": "DockingGranted.wav"
+    "DockingGranted": "sounds/DockingGranted.mp3",
+    "DockingDenied": "sounds/DockingDenied.mp3"
+}
+```
+
+# Special Events Definition
+
+Special events are not single journal entries, but conditions detected by the program based on multiple events or contextual logic.
+
+Current list of supported special events:
+- CargoFull
+- CargoEmpty
+- CollectPod
+- Activating
+- Deactivating
+- FuelScoopFinished
+- HullIntegrity_Compromised
+- HullIntegrity_Critical
+- AutoPilot_Liftoff
+- AutoPilot_Touchdown
+
+Example:
+
+```json
+"special": {
+    "CargoFull": "sounds/CargoFull.mp3",
+    "FuelScoopFinished": "sounds/FuelScoopFinished.mp3",
+    "HullIntegrity_Critical": "sounds/HullCritical.mp3"
 }
 ```
 
