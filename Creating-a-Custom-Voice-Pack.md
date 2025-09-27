@@ -1,10 +1,6 @@
 # Introduction
 
-To create your own voice pack, you need to describe voice actions in a JSON file. This file contains three main sections:
-
-- `status`: triggers based on changes in Status.json. Each status can have two states: true and false. You can also scope a status to trigger only when the commander is in a Ship, SRV, or On Foot.
-- `event`: triggers on journal events recorded in Journal.*.log files.
-- `special`: higher-level composite events, built from multiple journal entries, intelligently detected by the program (e.g., when cargo is full).
+To create your own voice pack, you need to describe voice actions in a JSON file. This file contains three main sections: `status`, `event` and `special`.
 
 
 ```json
@@ -17,7 +13,15 @@ To create your own voice pack, you need to describe voice actions in a JSON file
 
 You can check the default soundpack here: [Aria.json](https://github.com/lambda-pixel/EDVoice/blob/master/assets/voicepack/Aria/Aria.json). All sound files are located in a subdirectory, and paths are relative to the JSON file.
 
-# Status Definition
+# Event types
+
+Voice triggers are grouped into three categories, each declared in the relevant section of the JSON:
+- `status`: triggers based on changes in Status.json. Each status can have two states: true and false. You can also scope a status to trigger only when the commander is in a Ship, SRV, or On Foot.
+- `event`: triggers on journal events recorded in Journal.*.log files.
+- `special`: higher-level composite events, built from multiple journal entries, intelligently detected by the program (e.g., when cargo is full).
+
+
+## Status Definition
 
 Statuses correspond to flags defined in the [Elite Dangerous Status File Documentation](https://elite-journal.readthedocs.io/en/latest/Status%20File.html)
 
@@ -77,7 +81,7 @@ For example, to trigger a voice line only when FSD is charging:
 }
 ```
 
-## Scoped Statuses (Ship / SRV / On Foot)
+### Scoped Statuses (Ship / SRV / On Foot)
 Statuses can be restricted to a specific context: `Ship`, `SRV` or `OnFoot`:
 
 ```json
@@ -104,7 +108,7 @@ Statuses can be restricted to a specific context: `Ship`, `SRV` or `OnFoot`:
 
 If a status is declared **outside of any scope**, it will be triggered in **all situations** (ship, SRV, or on foot).
 
-# Journal Events Definition
+## Journal Events Definition
 
 A voice line can be triggered whenever a journal event occurs.
 
@@ -120,7 +124,7 @@ Example: trigger `DockingGranted.wav` when the `DockingGranted` event occurs:
 }
 ```
 
-# Special Events Definition
+## Special Events Definition
 
 Special events are not single journal entries, but conditions detected by the program based on multiple events or contextual logic.
 
@@ -143,6 +147,91 @@ Example:
     "CargoFull": "sounds/CargoFull.mp3",
     "FuelScoopFinished": "sounds/FuelScoopFinished.mp3",
     "HullIntegrity_Critical": "sounds/HullCritical.mp3"
+}
+```
+
+# New Features (since v0.5.0)
+
+From version 0.5.0, you can enrich your voicepack with:
+
+## 1. Cooldowns
+
+A cooldown prevents the same voiceline from being triggered too frequently.
+Cooldowns are expressed in milliseconds.
+
+Example: prevent Low_Fuel from spamming more than once every 300 ms:
+
+```json
+"status": {
+    "Low_Fuel": {
+        "true": {
+            "files": ["sounds/LowFuel.mp3"],
+            "cooldown": 300
+        }
+    }
+}
+```
+
+## 2. Alternative voicelines (with probabilities)
+
+You can now declare multiple possible files for the same event.
+When triggered, the program will pick one randomly.
+
+If you pass an array of strings, each file has equal chance:
+
+```json
+"special": {
+    "CollectPod": {
+        "files": [
+            "sounds/GetPod.mp3",
+            "sounds/GetPod1.mp3",
+            "sounds/GetPod2.mp3"
+        ],
+        "cooldown": 30000
+    }
+}
+```
+
+If you pass an array of objects, you can define per-file probabilities:
+
+```json
+"status": {
+    "Low_Fuel": {
+        "true": {
+            "files": [
+                { "file": "sounds/LowFuel.mp3", "probability": 0.5 },
+                { "file": "sounds/Cargo_Scoop_Deployed.mp3", "probability": 0.5 }
+            ],
+            "cooldown": 300
+        }
+    }
+}
+```
+
+Probabilities don’t have to sum to 1.0 — they will be normalized automatically.
+
+## 3. Backward compatibility
+
+The previous JSON format still works.
+For example:
+
+```json
+"special": {
+    "HullIntegrity_Critical": "sounds/HullIntegrity_Critical.mp3",
+    "CargoFull": "sounds/Cargo.mp3"
+}
+```
+
+is still valid, and equivalent to:
+
+```json
+"special": {
+    "HullIntegrity_Critical": {
+        "files": ["sounds/HullIntegrity_Critical.mp3"]
+    },
+    "CargoFull": {
+        "files": ["sounds/Cargo.mp3"]
+    }
 }
 ```
 
